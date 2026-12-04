@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMT Scenario Runner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm under pressure, clinical
+   IDEA an ambulance run sheet clipped to a board: route of stations, a call card, what the graders heard
+   PICTURE the live route rail (Scene to Report) with a token at the current station, and the decision card beside it
+   COLOUR ambulance red band, star-of-life blue support, hi-vis yellow for critical fails; white / deep navy night
+   TYPE Barlow Condensed (vehicle livery lettering) + Barlow
+   LAYOUT laptop: rail | card | sidebar log; 720px: rail on top as a strip, card, sidebar below; phone: same stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1424);--ink:light-dark(#0f1726,#eef2f8);--soft:light-dark(#5a6475,#a4afc2);--line:light-dark(#dfe3ea,#24304a);--panel:light-dark(#f4f6f9,#121d33);--red:#d22630;--blue:light-dark(#1f4fa3,#6c9cf0);--hv:#ffd100;--ok:light-dark(#1d7a46,#53c98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em}
+.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05}
+.top p{margin:2px 0 0;opacity:.92;font-size:15px}
+.clock{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.time{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.22);padding:6px 12px;border-radius:8px;white-space:nowrap}
+.time.warn{background:var(--hv);color:#111}
+.tbtn{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer}
+.tbtn[aria-pressed=true]{background:#fff;color:var(--red)}
+.wrap{display:grid;grid-template-columns:200px minmax(0,1fr) 320px;gap:0;max-width:1320px;margin:0 auto}
+.rail{padding:22px 10px 22px max(2vw,16px);border-right:1px solid var(--line)}
+.rail ol{list-style:none;margin:0;padding:0;position:relative}
+.rail ol::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:4px;background:var(--line);border-radius:2px}
+.rail li{position:relative;display:flex;gap:12px;align-items:center;padding:9px 0;color:var(--soft);font:600 19px "Barlow Condensed",sans-serif}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--bg);border:3px solid var(--line);display:grid;place-items:center;z-index:1;font-size:15px;flex:none}
+.rail li.done{color:var(--ink)}.rail li.done .dot{border-color:var(--blue);background:var(--blue);color:#fff}
+.rail li.now{color:var(--red)}.rail li.now .dot{border-color:var(--red);background:var(--red);color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 22%,transparent)}
+.main{padding:22px clamp(16px,3vw,36px) 40px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--blue);color:var(--blue);font-weight:600}
+.dispatch{border-left:4px solid var(--blue);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 18px;font-size:16px}
+.dispatch b{color:var(--blue)}
+.stage{font:700 18px "Barlow Condensed",sans-serif;color:var(--red)}
+.card h2{margin:2px 0 6px;font-size:clamp(30px,4vw,40px);line-height:1.05}
+.card .how{margin:0 0 16px;color:var(--soft)}
+.box{border-radius:10px;padding:12px 14px;margin:0 0 12px;position:relative}
+.say{background:color-mix(in srgb,var(--blue) 10%,var(--bg));border:1.5px solid color-mix(in srgb,var(--blue) 45%,transparent)}
+.partner{background:color-mix(in srgb,var(--ok) 10%,var(--bg));border:1.5px solid color-mix(in srgb,var(--ok) 45%,transparent)}
+.fail{background:color-mix(in srgb,var(--hv) 22%,var(--bg));border:1.5px solid var(--hv)}
+.note{background:var(--panel);border:1px solid var(--line)}
+.box .lab{font:700 15px "Barlow Condensed",sans-serif;display:block;margin-bottom:2px}
+.say .lab{color:var(--blue)}.partner .lab{color:var(--ok)}.fail .lab{color:light-dark(#7a5a00,var(--hv))}.note .lab{color:var(--soft)}
+.box q{quotes:"\201C" "\201D";font-size:17px;font-weight:500}
+.hidden .txt{filter:blur(6px);user-select:none}
+.reveal{position:absolute;inset:0;display:none;place-items:center;background:transparent;border:0;cursor:pointer;font:700 17px "Barlow Condensed",sans-serif;color:var(--ink)}
+.hidden .reveal{display:grid}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px;margin:18px 0 10px}
+.ch{min-height:56px;text-align:left;padding:10px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:600 17px/1.25 Barlow,sans-serif;cursor:pointer}
+.ch small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.ch:hover,.ch:focus-visible{border-color:var(--red);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.ch.go{background:var(--red);border-color:var(--red);color:#fff}.ch.go small{color:#ffe3e4}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.nb{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.side{border-left:1px solid var(--line);padding:22px max(2vw,16px) 40px 22px;background:var(--panel)}
+.side h3{margin:0 0 8px;font-size:22px}
+.crit{list-style:none;padding:0;margin:0 0 22px}
+.crit li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.35}
+.tick{flex:none;width:22px;height:22px;border-radius:5px;border:2px solid var(--soft);display:grid;place-items:center;font-size:14px;font-weight:700;margin-top:1px}
+.crit li.hit .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.crit li.miss .tick{background:var(--hv);border-color:var(--hv);color:#111}
+.log{margin:0;padding-left:20px;font-size:15px;max-height:420px;overflow:auto}
+.log li{margin:0 0 6px}
+.log .p{color:var(--ok)}
+.empty{color:var(--soft);font-size:15px}
+.src{font-size:14px;color:var(--soft);max-width:1320px;margin:0 auto;padding:0 max(2vw,16px) 30px}
+details.all{max-width:1320px;margin:0 auto;padding:0 max(2vw,16px) 20px}
+details.all summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;min-height:44px;display:flex;align-items:center}
+.outline{columns:2 22em;column-gap:32px;font-size:15px}
+.outline div{break-inside:avoid;margin:0 0 12px}
+.outline b{color:var(--red)}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}.rail{border-right:0;border-bottom:1px solid var(--line);padding:12px 16px;overflow-x:auto}.rail ol{display:flex;gap:4px}.rail ol::before{left:14px;right:14px;top:26px;bottom:auto;width:auto;height:4px}.rail li{flex-direction:column;gap:4px;font-size:15px;padding:4px 6px;white-space:nowrap}.side{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){.top{align-items:start}.time{font-size:28px}.choices{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>EMT scenario runner</h1>
+    <p>Tap what you find. Say the blue line out loud. Give the green line to your partner.</p>
+  </div>
+  <div class="clock">
+    <span class="time" id="time" aria-live="off">0:00</span>
+    <button class="tbtn" id="practice" aria-pressed="false">Practice mode: hide lines</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="rail" aria-label="Assessment stages"><ol id="rail"></ol></nav>
+  <main class="main">
+    <div class="presets" id="presets" role="group" aria-label="Practice scenarios"></div>
+    <p class="dispatch" id="dispatch"></p>
+    <section class="card" id="card" aria-live="polite"></section>
+    <div class="nav">
+      <button class="nb" id="back">Back one step</button>
+      <button class="nb" id="restart">Restart scenario</button>
+    </div>
+  </main>
+  <aside class="side">
+    <h3>Critical fails</h3>
+    <ul class="crit" id="crit"></ul>
+    <h3>What the graders heard</h3>
+    <ol class="log" id="log"></ol>
+  </aside>
+</div>
+
+<details class="all">
+  <summary>Whole tree on one page</summary>
+  <div class="outline" id="outline"></div>
+</details>
+<p class="src">Study aid built from the general flow of the NREMT patient assessment skill sheets (trauma and medical) and standard EMT-level care. Not medical advice and not an official NREMT product. Your course skill sheets, medical director and local protocols win where they differ. Dispatch texts are practice samples.</p>
+
+<script>
+{
+const STAGES=["Scene","Primary","Priority","Secondary","Treat","Report"];
+const CRIT=[
+ ["ppe","Said gloves / PPE and scene safety"],
+ ["moi","Named patients, MOI or NOI, more help"],
+ ["spine","Spine stabilization considered (trauma)"],
+ ["air","Airway assessed and managed"],
+ ["brth","Breathing assessed, O2 or ventilation given"],
+ ["circ","Bleeding and circulation checked"],
+ ["shock","Shock looked for or treated"],
+ ["prio","Priority and transport decision said aloud"],
+ ["sec","Secondary only after the primary"],
+ ["re","Reassessed and gave a report"]];
+const N={
+ scene:{s:0,t:"Is the scene safe?",how:"Before you touch anything. The graders mark this in the first ten seconds.",say:"Gloves on, eye protection. Is the scene safe?",hit:["ppe"],fail:"Never saying PPE or scene safety fails the station on its own.",c:[["Safe","scene2"],["Not safe","unsafe","Traffic, violence, fire, hazmat"]]},
+ unsafe:{s:0,t:"Scene is not safe",how:"Don't go in. Make it safe or wait for the people who can.",say:"Scene is not safe. Staying back, requesting police and fire.",c:[["Scene made safe","scene2"]]},
+ scene2:{s:0,t:"What happened, and how many?",how:"Count patients, name the mechanism or nature of illness, call for help early.",say:"How many patients? Mechanism of injury is ____. Requesting ALS and additional units.",hit:["moi"],c:[["Trauma, real or unknown mechanism","spine","Fall, crash, assault, ejection",1],["Trauma, isolated minor injury","gi","Cut finger, twisted ankle"],["Medical","gi","Chest pain, breathing trouble, diabetic"]]},
+ spine:{s:0,t:"Stabilize the spine first",how:"Hand this off immediately. Your partner's hands are now committed until the collar and board are on.",partner:"Take manual in-line stabilization of the head and hold it until I tell you to let go.",say:"Partner is holding manual stabilization.",hit:["spine"],c:[["Go to general impression","gi"]]},
+ gi:{s:1,t:"General impression and responsiveness",how:"Look from the door, then AVPU: alert, responds to voice, responds to pain, unresponsive.",say:"General impression: ____. Hi, I'm an EMT, can you hear me?",c:[["Alert and talking","cc"],["Voice or pain only","airway","Altered mental status"],["Unresponsive","pb"]]},
+ pb:{s:1,t:"Breathing and pulse together",how:"Carotid pulse while you watch the chest. No more than 10 seconds.",say:"Patient is unresponsive. Checking breathing and carotid pulse.",c:[["No pulse","arrest","Or only agonal gasps with no pulse"],["Pulse, not breathing or agonal","vent"],["Pulse and breathing","airway"]]},
+ arrest:{s:4,t:"Cardiac arrest",how:"Compressions now, AED as soon as it is there. Everything else waits.",partner:"Start compressions: 100 to 120 a minute, 2 inches deep, full recoil.",say:"No pulse. Starting CPR, attaching the AED. Requesting ALS.",note:"30:2 for one rescuer; with an airway in place, one breath every 6 s. Follow the AED prompts, stand clear when it analyzes or shocks, switch compressors every 2 minutes.",fail:"Delaying compressions or the AED, or long pauses in compressions.",hit:["air","brth","circ","shock","prio"],c:[["Continue cycles, transport","report",null,1]]},
+ cc:{s:1,t:"Chief complaint and life threats",how:"One question gets the complaint and shows you the airway is open.",say:"What's going on today? Any trouble breathing?",c:[["Go to airway","airway"]]},
+ airway:{s:1,t:"Is the airway open?",how:"Look, listen. Talking clearly means open.",c:[["Open and clear","breath"],["Snoring or blocked","open"],["Gurgling","suction"]]},
+ open:{s:1,t:"Open the airway",how:"Trauma: jaw thrust. Medical: head tilt-chin lift. Then an adjunct if they can't keep it open.",say:"Opening the airway with a jaw thrust. Inserting an OPA.",note:"OPA only if there is no gag reflex; size corner of mouth to earlobe. NPA if there is a gag; size nostril to earlobe. No NPA with suspected skull or severe facial trauma.",hit:["air"],c:[["Airway open","breath"]]},
+ suction:{s:1,t:"Suction",how:"Fluid in the airway beats every other problem.",say:"Gurgling, suctioning the airway.",note:"Adult: no more than 15 seconds per attempt. Suction on the way out.",hit:["air"],c:[["Clear now","open"]]},
+ breath:{s:1,t:"How is the breathing?",how:"Rate, depth, effort, skin color.",say:"Airway open. Assessing breathing: rate, depth, effort.",hit:["air"],c:[["Adequate, no distress","circ"],["Adequate but in distress","o2","Short of breath, low SpO2"],["Inadequate","vent","Too slow, too shallow, agonal"]]},
+ o2:{s:1,t:"Give oxygen",how:"Say the device and the flow rate.",partner:"Put on a non-rebreather at 15 liters a minute.",say:"Applying high-flow oxygen by non-rebreather at 15 liters.",note:"A nasal cannula at 2 to 6 L/min is fine for mild hypoxia if your protocol allows.",fail:"Not giving oxygen when the patient needs it.",hit:["brth"],c:[["Go to circulation","circ"]]},
+ vent:{s:1,t:"Ventilate",how:"Adjunct in, then the BVM. Your partner squeezes so you can keep assessing.",partner:"Ventilate with the BVM on 15 liters: one breath every 6 seconds, watch for chest rise.",say:"Breathing is inadequate. Assisting ventilations with a BVM on high-flow oxygen.",note:"Child or infant: one breath every 2 to 3 seconds.",fail:"Not ventilating a patient who isn't breathing adequately.",hit:["air","brth"],c:[["Go to circulation","circ"]]},
+ circ:{s:1,t:"Circulation",how:"Major bleeding, pulse rate and quality, skin color, temperature, moisture.",say:"Checking for major bleeding. Pulse is ____. Skin is ____.",hit:["circ","shock"],c:[["Major bleeding","bleed"],["Signs of shock","shock","Fast weak pulse, pale cool sweaty skin"],["Stable","prio"]]},
+ bleed:{s:1,t:"Stop the bleeding",how:"Direct pressure first. Hand it off so your hands stay free.",partner:"Firm direct pressure with a sterile dressing, right here. Don't let up.",say:"Major bleeding from the ____. Partner is holding direct pressure.",note:"Still bleeding on an arm or leg: tourniquet 2 to 3 inches above the wound, not over a joint, tighten until it stops, say the time.",fail:"Not controlling major bleeding.",c:[["Controlled, shock signs too","shock"],["Controlled, no shock signs","prio"]]},
+ shock:{s:1,t:"Treat for shock",how:"Lay them flat, keep them warm, oxygen. This makes them high priority.",say:"Signs of shock. Treating for shock: supine, keeping warm, high-flow oxygen.",partner:"Get a blanket over them.",fail:"Not treating for shock.",hit:["shock"],c:[["Go to priority","prio"]]},
+ prio:{s:2,t:"Priority decision",how:"Say it out loud. High priority: poor impression or unresponsive, breathing trouble, shock, uncontrolled bleeding, chest pain with SBP under 100, severe pain, complicated childbirth.",say:"This is a ____-priority patient.",hit:["prio"],c:[["High priority","rapid",null,1],["Stable, trauma","tsec"],["Stable, medical","mhx"]]},
+ rapid:{s:2,t:"Rapid transport",how:"Load and go. Do the rest on the way.",say:"High-priority patient. Rapid transport, under 10 minutes on scene, secondary assessment en route.",fail:"Holding a high-priority patient on scene.",hit:["prio"],c:[["Trauma secondary","tsec"],["Medical history","mhx"]]},
+ tsec:{s:3,t:"Trauma secondary",how:"Head to toe, DCAP-BTLS: deformities, contusions, abrasions, punctures, burns, tenderness, lacerations, swelling.",say:"Starting a rapid head-to-toe exam. Head: ____. Chest: ____. Pelvis: ____. Pulse, motor and sensation in all four limbs.",partner:"Get a full set of vitals, BP, pulse, respirations, and call them out to me.",note:"Then SAMPLE. Collar, then board, with partner still holding in-line until secured. Splint only after life threats.",hit:["prio","sec"],c:[["Go to reassessment","re"]]},
+ mhx:{s:3,t:"Medical history",how:"OPQRST on the complaint, then SAMPLE, then a focused exam.",say:"When did this start? What were you doing? What makes it better or worse? What does it feel like? Does it spread? How bad, 1 to 10? Any allergies, medications, medical history, last oral intake, events before this?",partner:"Get a full set of vitals and call them out to me.",hit:["prio","sec"],c:[["Chest pain","cp"],["Breathing trouble","sob"],["Allergic reaction","ana"],["Diabetic or altered","dm"],["Seizure","sz"],["Something else","re"]]},
+ cp:{s:4,t:"Chest pain",how:"Oxygen only if hypoxic or distressed. Aspirin, then help with their own nitro if it's allowed.",say:"Any allergy to aspirin or bleeding problems? Do you have prescribed nitroglycerin? Any erectile-dysfunction medication in the last 48 hours?",note:"Aspirin per protocol (chewed). Nitro: patient's own, SBP over 100, no ED drugs, medical control as required. Recheck BP after each dose.",c:[["Go to reassessment","re"]]},
+ sob:{s:4,t:"Breathing trouble",how:"Position of comfort, oxygen, help with their own inhaler.",say:"Do you have a prescribed inhaler? When did you last use it?",note:"Patient's own metered-dose inhaler, medical control as required. Watch for tiring: switch to BVM if breathing becomes inadequate.",c:[["Go to reassessment","re"]]},
+ ana:{s:4,t:"Anaphylaxis",how:"Exposure plus airway, breathing or shock problems means epinephrine.",say:"Signs of anaphylaxis. Administering epinephrine auto-injector to the lateral thigh.",note:"Adult 0.3 mg, child 0.15 mg. Hold about 3 seconds per device instructions. Reassess, be ready for a second dose per medical control.",c:[["Go to reassessment","re"]]},
+ dm:{s:4,t:"Diabetic or altered",how:"Check glucose if your protocol allows. Oral glucose only if they can swallow.",say:"Can you swallow for me? Giving one tube of oral glucose between cheek and gum.",note:"No gag reflex or can't protect the airway: nothing by mouth, manage the airway, transport.",fail:"Giving anything by mouth to a patient who can't protect the airway.",c:[["Go to reassessment","re"]]},
+ sz:{s:4,t:"Seizure",how:"Protect, time it, don't restrain, nothing in the mouth.",say:"Moving things away, protecting the head, timing the seizure.",note:"After it stops: recovery position, suction if needed, oxygen. Over 5 minutes or back-to-back: rapid transport, ALS.",c:[["Go to reassessment","re"]]},
+ re:{s:5,t:"Reassess",how:"Repeat the primary, vitals and every intervention. Every 5 minutes unstable, 15 stable.",say:"Reassessing: airway, breathing, circulation, vitals, and checking my interventions.",hit:["re"],c:[["Give the report","report"]]},
+ report:{s:5,t:"Handoff report",how:"Short and in order.",say:"__-year-old ____ with ____. Found ____. Vitals ____. We gave ____, and the patient ____.",hit:["re"],c:[["Finish","done",null,1]]},
+ done:{s:5,t:"Scenario complete",how:"Check the critical-fail list on the right. Any yellow box is something the graders would not have heard.",c:[["Run it again","scene",null,1]]}
+};
+const PRE=[
+ ["Car crash","Unit 3, respond to a single-vehicle crash into a tree. One occupant, driver, airbags deployed."],
+ ["Fall from ladder","Respond to a residence for a 54-year-old who fell about 10 feet from a ladder."],
+ ["Chest pain","Respond for a 61-year-old man with chest pain, conscious and breathing."],
+ ["Short of breath","Respond for a 30-year-old woman with trouble breathing, history of asthma."],
+ ["Unresponsive","Respond for a person down in a parking lot, bystander says not responding."],
+ ["Diabetic","Respond for a 45-year-old diabetic, family says confused and sweaty."]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let st={path:["scene"],log:[],hits:[],pre:0,t0:null},practice=false,timer=null;
+try{practice=localStorage.getItem("emtPractice")==="1"}catch(e){}
+const cur=()=>N[st.path[st.path.length-1]];
+function startClock(){if(st.t0)return;st.t0=Date.now();timer=setInterval(tick,1000)}
+function tick(){if(!st.t0){$("time").textContent="0:00";$("time").classList.remove("warn");return}
+ const s=Math.floor((Date.now()-st.t0)/1000);$("time").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");$("time").classList.toggle("warn",s>=480)}
+function box(cls,lab,txt,q){return `<div class="box ${cls}${practice&&q?" hidden":""}"><span class="lab">${lab}</span><div class="txt">${q?"<q>"+esc(txt)+"</q>":esc(txt)}</div>${q?'<button class="reveal" type="button">Tap to reveal</button>':""}</div>`}
+function render(){
+ const n=cur(),id=st.path[st.path.length-1];
+ $("rail").innerHTML=STAGES.map((x,i)=>`<li class="${i<n.s?"done":i===n.s?"now":""}"><span class="dot">${i<n.s?"✓":i+1}</span>${x}</li>`).join("");
+ $("presets").innerHTML=PRE.map((p,i)=>`<button class="chip${i===st.pre?" on":""}" data-p="${i}">${esc(p[0])}</button>`).join("");
+ $("dispatch").innerHTML=`<b>Dispatch:</b> ${esc(PRE[st.pre][1])}`;
+ $("card").innerHTML=`<div class="stage">${esc(STAGES[n.s])}</div><h2>${esc(n.t)}</h2><p class="how">${esc(n.how)}</p>`+
+  (n.say?box("say","Say out loud",n.say,1):"")+(n.partner?box("partner","Tell your partner",n.partner,1):"")+
+  (n.note?box("note","Details",n.note):"")+(n.fail?box("fail","Fails the station",n.fail):"")+
+  `<div class="choices">${n.c.map(c=>`<button class="ch${c[3]?" go":""}" data-n="${c[1]}">${esc(c[0])}${c[2]?`<small>${esc(c[2])}</small>`:""}</button>`).join("")}</div>`;
+ const fin=id==="done";
+ $("crit").innerHTML=CRIT.map(([k,l])=>{const h=st.hits.includes(k);return `<li class="${h?"hit":fin?"miss":""}"><span class="tick">${h?"✓":fin?"!":""}</span>${esc(l)}</li>`}).join("");
+ $("log").innerHTML=st.log.length?st.log.map(e=>`<li${e.p?' class="p"':""}>${e.p?"To partner: ":""}${esc(e.x)}</li>`).join(""):`<li class="empty">Nothing yet. Every line you say shows up here.</li>`;
+ $("log").scrollTop=1e6;
+ $("back").disabled=st.path.length<2;
+}
+function go(next){
+ const n=cur();startClock();
+ if(st.path[st.path.length-1]==="scene2"&&next!=="spine"&&!st.hits.includes("spine"))st.hits.push("spine");
+ if(n.say)st.log.push({x:n.say});if(n.partner)st.log.push({x:n.partner,p:1});
+ (n.hit||[]).forEach(h=>{if(!st.hits.includes(h))st.hits.push(h)});
+ if(next==="scene"){reset();return}
+ if(next==="done"&&st.t0){clearInterval(timer);timer=null}
+ st.path.push(next);render();$("card").focus?.();
+}
+function back(){if(st.path.length<2)return;st.path.pop();rebuild();render()}
+function rebuild(){st.log=[];st.hits=[];for(let i=0;i<st.path.length-1;i++){const n=N[st.path[i]];if(n.say)st.log.push({x:n.say});if(n.partner)st.log.push({x:n.partner,p:1});(n.hit||[]).forEach(h=>{if(!st.hits.includes(h))st.hits.push(h)});if(st.path[i]==="scene2"&&st.path[i+1]!=="spine"&&!st.hits.includes("spine"))st.hits.push("spine")}}
+function reset(){clearInterval(timer);timer=null;st={path:["scene"],log:[],hits:[],pre:st.pre,t0:null};tick();render()}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.n)go(b.dataset.n);
+ else if(b.dataset.p){st.pre=+b.dataset.p;reset()}
+ else if(b.classList.contains("reveal"))b.parentElement.classList.remove("hidden");
+});
+$("back").onclick=back;$("restart").onclick=reset;
+$("practice").onclick=()=>{practice=!practice;try{localStorage.setItem("emtPractice",practice?"1":"0")}catch(e){}syncP();render()};
+function syncP(){$("practice").setAttribute("aria-pressed",practice);$("practice").textContent=practice?"Practice mode: on":"Practice mode: hide lines"}
+document.addEventListener("keydown",e=>{if(/^[1-6]$/.test(e.key)&&!e.target.closest("input,textarea")){const bs=[...document.querySelectorAll(".ch")];bs[+e.key-1]?.click()}else if(e.key==="Backspace"&&!e.target.closest("input,textarea")){e.preventDefault();back()}});
+$("outline").innerHTML=Object.entries(N).filter(([k])=>k!=="done").map(([k,n])=>`<div><b>${esc(STAGES[n.s])}: ${esc(n.t)}</b><br>${n.say?"Say: "+esc(n.say)+"<br>":""}${n.partner?"Partner: "+esc(n.partner)+"<br>":""}→ ${n.c.map(c=>esc(c[0])+" → "+esc(N[c[1]].t)).join("; ")}</div>`).join("");
+syncP();render();
+}
+</script>
+</body>
+</html>
