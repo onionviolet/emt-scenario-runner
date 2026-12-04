@@ -75,6 +75,26 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .log .p{color:var(--ok)}
 .empty{color:var(--soft);font-size:15px}
 .src{font-size:14px;color:var(--soft);max-width:1320px;margin:0 auto;padding:0 max(2vw,16px) 30px}
+.pocket{max-width:1320px;margin:0 auto;padding:28px max(2vw,16px) 24px;border-top:6px solid var(--red)}
+.pocket h2{font-size:clamp(28px,3.5vw,38px);margin:0 0 12px;line-height:1.05}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tp{max-width:1100px}
+#tp-mn{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+#tp-mn[hidden]{display:none}
+.mn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.mn h3{margin:0 0 8px;font-size:24px;color:var(--red)}.mn h3 span{font:500 15px Barlow,sans-serif;color:var(--soft);margin-left:6px}
+.mn dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+.mn dt{font:700 18px "Barlow Condensed",sans-serif;color:var(--blue)}.mn dd{margin:0}
+.tp h3{font-size:22px;margin:18px 0 6px}
+.tp ul,.steps{padding-left:20px;margin:0}.tp li{margin:0 0 5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:20px}
+.cols h3{margin-top:4px}
+.lead{font-size:17px;max-width:68ch}
+.warnline{background:color-mix(in srgb,var(--hv) 22%,var(--bg));border:1.5px solid var(--hv);border-radius:10px;padding:10px 14px;margin-top:14px}
+.small{font-size:15px;color:var(--soft);max-width:75ch}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{font:700 16px "Barlow Condensed",sans-serif}
 details.all{max-width:1320px;margin:0 auto;padding:0 max(2vw,16px) 20px}
 details.all summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;min-height:44px;display:flex;align-items:center}
 .outline{columns:2 22em;column-gap:32px;font-size:15px}
@@ -116,11 +136,60 @@ details.all summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;m
   </aside>
 </div>
 
+<section class="pocket" aria-label="Pocket card">
+  <h2 class="cond">Pocket card</h2>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="mn" aria-selected="true">Mnemonics</button>
+    <button role="tab" data-t="pa" aria-selected="false">Partner playbook</button>
+    <button role="tab" data-t="sp" aria-selected="false">Spine</button>
+    <button role="tab" data-t="vi" aria-selected="false">Normal vitals</button>
+    <button role="tab" data-t="rp" aria-selected="false">Report</button>
+  </div>
+  <div class="tp" id="tp-mn">
+    <div class="mn"><h3>OPQRST <span>the complaint</span></h3><dl><dt>O</dt><dd>Onset: what were you doing when it started?</dd><dt>P</dt><dd>Provocation or palliation: what makes it better or worse?</dd><dt>Q</dt><dd>Quality: sharp, dull, crushing, tearing?</dd><dt>R</dt><dd>Region and radiation: where, and does it spread?</dd><dt>S</dt><dd>Severity: 0 to 10</dd><dt>T</dt><dd>Timing: when did it start, constant or on and off?</dd></dl></div>
+    <div class="mn"><h3>SAMPLE <span>the history</span></h3><dl><dt>S</dt><dd>Signs and symptoms</dd><dt>A</dt><dd>Allergies</dd><dt>M</dt><dd>Medications</dd><dt>P</dt><dd>Pertinent past history</dd><dt>L</dt><dd>Last oral intake</dd><dt>E</dt><dd>Events leading up to it</dd></dl></div>
+    <div class="mn"><h3>DCAP-BTLS <span>each body part</span></h3><dl><dt>D</dt><dd>Deformities</dd><dt>C</dt><dd>Contusions</dd><dt>A</dt><dd>Abrasions</dd><dt>P</dt><dd>Punctures or penetrations</dd><dt>B</dt><dd>Burns</dd><dt>T</dt><dd>Tenderness</dd><dt>L</dt><dd>Lacerations</dd><dt>S</dt><dd>Swelling</dd></dl></div>
+    <div class="mn"><h3>AVPU, PEARRL, PMS</h3><dl><dt>AVPU</dt><dd>Alert, responds to Verbal, responds to Pain, Unresponsive</dd><dt>PEARRL</dt><dd>Pupils Equal And Round, Regular in size, react to Light</dd><dt>PMS</dt><dd>Pulse, Motor, Sensation in each limb, before and after any splint or immobilization</dd><dt>XABC</dt><dd>eXsanguinating bleeding, Airway, Breathing, Circulation. Arrest: compressions first.</dd></dl></div>
+  </div>
+  <div class="tp" id="tp-pa" hidden>
+    <p class="lead">The assistant does exactly what you say, perfectly, and nothing else. So your words are the only thing graded. Spend their hands on slow physical work; keep every assessment and decision in your own hands and mouth.</p>
+    <div class="cols">
+      <div><h3>Give away</h3><ul><li>Holding the head in-line (from the first seconds of any trauma)</li><li>Direct pressure on a wound</li><li>BVM squeezing, one breath every 6 s</li><li>Oxygen setup: "non-rebreather at 15"</li><li>Vitals, called out to you</li><li>Getting the collar, board, blanket, AED</li><li>Compressions while you set up the AED</li></ul></div>
+      <div><h3>Keep</h3><ul><li>Scene safety, PPE, number of patients, help</li><li>AVPU and the airway, breathing, circulation checks</li><li>Every hands-on assessment: DCAP-BTLS, lung sounds, pupils, PMS</li><li>Sizing and applying the collar</li><li>Priority and transport call</li><li>OPQRST, SAMPLE, the report</li></ul></div>
+    </div>
+    <h3>Should I hold c-spine and let the assistant do the rest?</h3>
+    <p>No. Holding the head locks both your hands for the whole station, and the graders score you, not your assistant, on the head-to-toe, PMS checks and the collar. AAOS Skill Drill 29-1 has one EMT holding the head while the other applies the collar. Hold it yourself only for the few seconds until you can hand it off: "I'm holding in-line. Partner, take over from me and hold until I say."</p>
+    <h3>Their hands are a budget</h3>
+    <p>Two hands, one job at a time. If they're holding the head, they can't hold pressure. Before giving a new hands-on task, move the old one onto equipment (collar plus head blocks, a pressure bandage, a tourniquet) or take it yourself. End every command with "tell me when it's done" or "call out the numbers," then repeat the result and say what it means.</p>
+    <h3>Ask the proctor at the station briefing</h3>
+    <ul><li>Do vitals my assistant takes count as mine?</li><li>Can I get extra hands for a log roll?</li><li>Is the patient's BP or glucose given to me, or do I measure it?</li></ul>
+  </div>
+  <div class="tp" id="tp-sp" hidden>
+    <ol class="steps"><li><b>Hold the head</b> in neutral, eyes forward, lined up with the torso. Hands at the base of the skull, fingers supporting the jaw. No forceful or fast movement.</li><li><b>Open the airway with a jaw thrust</b>, not head tilt-chin lift.</li><li><b>PMS in all four limbs</b> before any device.</li><li><b>Collar:</b> size per manufacturer, chin piece first, wrap, secure. Hands stay on the head.</li><li><b>Log roll as one unit</b> on the head-holder's count; check the back; slide the board; center.</li><li><b>Secure torso first,</b> then pelvis and upper legs, then the head (blocks or towel rolls, forehead strap).</li><li><b>Recheck PMS in all four.</b> Only now may manual stabilization end.</li></ol>
+    <p class="warnline">Fails: not taking or directing head stabilization right away; releasing it before the head is secured to a device; head secured before the torso; no PMS before and after. Vomiting on the board: turn the whole board on its side, suction.</p>
+  </div>
+  <div class="tp" id="tp-vi" hidden>
+    <div class="scroll"><table><thead><tr><th>Age</th><th>Resp/min</th><th>Pulse/min</th><th>Systolic BP</th></tr></thead><tbody>
+      <tr><td>Adult</td><td>12–20</td><td>60–100</td><td>90–120</td></tr>
+      <tr><td>Adolescent (13–18)</td><td>12–16</td><td>60–100</td><td>110–131 (15 y)</td></tr>
+      <tr><td>School age (6–12)</td><td>18–30</td><td>60–140 (to 10 y)</td><td>97–115 (7 y)</td></tr>
+      <tr><td>Preschool (4–5)</td><td>22–34</td><td>60–140</td><td>86–115 (2–7 y)</td></tr>
+      <tr><td>Toddler (1–3)</td><td>24–40</td><td>100–190 (to 2 y)</td><td>86–106 (2 y)</td></tr>
+      <tr><td>Infant</td><td>30–60</td><td>100–190; 85–205 under 3 mo</td><td>72–104</td></tr>
+    </tbody></table></div>
+    <p class="small">AAOS 12e Tables 10-4, 10-6 and 10-7. Capillary refill normal at 2 seconds or less (most useful in children). Adult hypoperfusion: SBP under 100 with a weak, rapid pulse and cool, pale, moist skin.</p>
+  </div>
+  <div class="tp" id="tp-rp" hidden>
+    <ol class="steps"><li>Age and sex</li><li>Chief complaint</li><li>Brief history of the problem and pertinent SAMPLE</li><li>Key findings from the assessment</li><li>Vital signs</li><li>Care given and how the patient responded</li><li>ETA, and ask if they have orders or questions</li></ol>
+    <p class="small">Sample: "54-year-old male, fell about 10 feet from a ladder, complains of neck pain. Alert, airway open, breathing 22 and unlabored. Collar and full spinal motion restriction applied. Pulse, motor and sensation intact in all four extremities before and after. BP 132 over 84, pulse 96, respirations 22. ETA 12 minutes."</p>
+  </div>
+</section>
+
 <details class="all">
   <summary>Whole tree on one page</summary>
   <div class="outline" id="outline"></div>
 </details>
-<p class="src">Study aid built from the general flow of the NREMT patient assessment skill sheets (trauma and medical) and checked against AAOS Emergency Care and Transportation of the Sick and Injured, 12th edition (airway, oxygen, CPR, bleeding, priority, medications, seizure, reassessment). Not medical advice and not an official NREMT or AAOS product. Your course skill sheets, medical director and local protocols win where they differ. Dispatch texts are practice samples.</p>
+<p class="src">Study aid built from the general flow of the NREMT patient assessment skill sheets (trauma and medical) and checked against AAOS Emergency Care and Transportation of the Sick and Injured, 12th edition (airway, oxygen, CPR, bleeding, spine, priority, medications, seizure, vitals, reassessment). Not medical advice and not an official NREMT or AAOS product. Your course skill sheets, medical director and local protocols win where they differ. Dispatch texts are practice samples.</p>
 
 <script>
 {
@@ -158,7 +227,12 @@ const N={
  shock:{s:1,t:"Treat for shock",how:"Lay them flat, keep them warm, oxygen. This makes them high priority.",say:"Signs of shock. Treating for shock: supine, keeping warm, high-flow oxygen.",partner:"Get a blanket over them.",fail:"Not treating for shock.",hit:["shock"],c:[["Go to priority","prio"]]},
  prio:{s:2,t:"Priority decision",how:"Say it out loud. AAOS high priority: unresponsive or poor general impression, difficulty breathing, uncontrolled bleeding, altered LOC, severe chest pain, pale skin or other signs of poor perfusion, complicated childbirth, severe pain anywhere.",say:"This is a ____-priority patient.",hit:["prio"],c:[["High priority","rapid",null,1],["Stable, trauma","tsec"],["Stable, medical","mhx"]]},
  rapid:{s:2,t:"Rapid transport",how:"Load and go. Do the rest on the way.",say:"High-priority patient. Rapid transport, under 10 minutes on scene, SAMPLE and secondary assessment en route.",fail:"Holding a high-priority patient on scene.",hit:["prio"],c:[["Trauma secondary","tsec"],["Medical history","mhx"]]},
- tsec:{s:3,t:"Trauma secondary",how:"Head to toe, DCAP-BTLS: deformities, contusions, abrasions, punctures, burns, tenderness, lacerations, swelling.",say:"Starting a rapid head-to-toe exam. Head: ____. Chest: ____. Pelvis: ____. Pulse, motor and sensation in all four limbs.",partner:"Get a full set of vitals, BP, pulse, respirations, and call them out to me.",note:"Then SAMPLE. Collar, then board, with partner still holding in-line until secured. Splint only after life threats.",hit:["prio","sec"],c:[["Go to reassessment","re"]]},
+ tsec:{s:3,t:"Trauma secondary",how:"Head to toe, DCAP-BTLS: deformities, contusions, abrasions, punctures, burns, tenderness, lacerations, swelling.",say:"Starting a rapid head-to-toe exam. Head: ____. Chest: ____. Pelvis: ____. Pulse, motor and sensation in all four limbs.",partner:"Get a full set of vitals, BP, pulse, respirations, and call them out to me.",note:"Then SAMPLE. Collar, then board, with partner still holding in-line until secured. Splint only after life threats.",hit:["prio","sec"],c:[["Spine injury possible","smr"],["No spine concern","re"]]},
+ smr:{s:3,t:"Does this patient need spinal motion restriction?",how:"AAOS: mechanism alone is not a reason. Restrict if the patient is not clear-headed or reliable, or has a neuro deficit, spinal pain or tenderness, intoxication, or another injury that could mask spinal pain. Local protocol decides.",say:"Patient has ____, so I'm maintaining spinal motion restriction.",note:"Palpate the spine neck to pelvis for tenderness and step-off during the head-to-toe. If in doubt on a test station, restrict and say why.",c:[["Restrict the spine","pms1",null,1],["Not needed: reliable, no findings","re"]]},
+ pms1:{s:3,t:"Pulse, motor, sensation in all four limbs",how:"Before the collar or any device. You'll repeat this after the patient is secured.",say:"Checking pulse, motor and sensation in all four extremities. Wiggle your fingers. Squeeze my hands. Push against my hands with your feet. Eyes closed: which finger am I touching?",note:"Radial pulses at the wrists, pedal pulses at the feet. Loss of movement or feeling in several limbs points to the spinal cord.",fail:"Not checking PMS before immobilizing.",c:[["Go to the collar","collar"]]},
+ collar:{s:3,t:"Size and apply the collar",how:"Your partner keeps holding the head the whole time. The collar does not replace their hands.",partner:"Keep holding in-line while I size and apply the collar. Don't let go until the head is strapped to the board.",say:"Measuring the collar per the manufacturer. Chin piece first, wrapping around, securing. Good fit, head still neutral.",note:"No collar fits: towel roll around the head, taped to the board, plus continuous manual support. Once on, leave it on unless it blocks the airway.",fail:"Releasing manual stabilization before the head is secured to a device.",c:[["Patient lying down","board"],["Patient sitting (car seat)","ked"]]},
+ board:{s:3,t:"Log roll and secure to the board",how:"Roll as one unit on a count. Look at the back while they're up. Secure torso, then pelvis and legs, then the head last.",say:"Partner, call the roll on your count. Inspecting the back for DCAP-BTLS. Sliding the board in, rolling onto the board, centering. Securing the upper torso, then pelvis and upper legs, then head blocks and forehead strap. Rechecking pulse, motor and sensation in all four.",partner:"You're at the head, so you call the count: roll on three. Keep holding until the head is strapped.",note:"Ask for more hands to roll if the station allows. A vacuum mattress follows the same order. Never put tape's sticky side on skin or eyebrows.",fail:"Strapping the head before the torso, or not rechecking PMS after.",c:[["Go to reassessment","re"]]},
+ ked:{s:3,t:"Seated patient: vest device",how:"Same rules: head held, PMS first, collar, then the device from the torso up to the head.",say:"Device behind the back, side flaps snug under the arms. Upper torso strap, then middle. Leg straps. Padding behind the head, forehead strap, then the lower head strap over the collar. Turning and lowering onto the long board. Loosening the leg straps. Rechecking pulse, motor and sensation in all four.",partner:"Keep holding in-line through the whole turn. Tell me if you lose alignment.",fail:"Head strapped before the torso, or no PMS recheck.",c:[["Go to reassessment","re"]]},
  mhx:{s:3,t:"Medical history",how:"OPQRST on the complaint, then SAMPLE, then a focused exam.",say:"When did this start? What were you doing? What makes it better or worse? What does it feel like? Does it spread? How bad, 1 to 10? Any allergies, medications, medical history, last oral intake, events before this?",partner:"Get a full set of vitals and call them out to me.",hit:["prio","sec"],c:[["Chest pain","cp"],["Breathing trouble","sob"],["Allergic reaction","ana"],["Diabetic or altered","dm"],["Seizure","sz"],["Something else","re"]]},
  cp:{s:4,t:"Chest pain",how:"Oxygen only if hypoxic or distressed. Aspirin, then help with their own nitro if it's allowed.",say:"Any allergy to aspirin, ulcers or bleeding problems? Do you have prescribed nitroglycerin, and how many have you taken? Any erectile-dysfunction medication in the last two days?",note:"Aspirin: 81 mg chewable, 162 to 324 mg (2 to 4 tablets) per local protocol; not with allergy or a bleeding history like ulcers. Nitro: patient's own, BP first, not if SBP under 100, head injury, ED drugs in the last 24 to 48 hours, or the usual 3-dose maximum already given. Patient sitting or lying, wait 5 minutes between doses, recheck BP within 5 minutes of each.",c:[["Go to reassessment","re"]]},
  sob:{s:4,t:"Breathing trouble",how:"Position of comfort, oxygen, help with their own inhaler.",say:"Do you have a prescribed inhaler? When did you last use it?",note:"Only with medical control or standing orders. Confirm it is the patient's own, the right medication (a rescue inhaler like albuterol, not a maintenance steroid), not expired, and the maximum dose isn't reached. Spacer if they have one; hold the breath as long as comfortable. Watch for tiring: switch to BVM if breathing becomes inadequate.",c:[["Go to reassessment","re"]]},
@@ -223,6 +297,8 @@ $("practice").onclick=()=>{practice=!practice;try{localStorage.setItem("emtPract
 function syncP(){$("practice").setAttribute("aria-pressed",practice);$("practice").textContent=practice?"Practice mode: on":"Practice mode: hide lines"}
 document.addEventListener("keydown",e=>{if(/^[1-6]$/.test(e.key)&&!e.target.closest("input,textarea")){const bs=[...document.querySelectorAll(".ch")];bs[+e.key-1]?.click()}else if(e.key==="Backspace"&&!e.target.closest("input,textarea")){e.preventDefault();back()}});
 $("outline").innerHTML=Object.entries(N).filter(([k])=>k!=="done").map(([k,n])=>`<div><b>${esc(STAGES[n.s])}: ${esc(n.t)}</b><br>${n.say?"Say: "+esc(n.say)+"<br>":""}${n.partner?"Partner: "+esc(n.partner)+"<br>":""}→ ${n.c.map(c=>esc(c[0])+" → "+esc(N[c[1]].t)).join("; ")}</div>`).join("");
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;
+ document.querySelectorAll("#tabs [data-t]").forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);document.getElementById("tp-"+x.dataset.t).hidden=!on})});
 syncP();render();
 }
 </script>
